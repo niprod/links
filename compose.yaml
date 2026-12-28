@@ -1,0 +1,32 @@
+name: links
+services:
+  links:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    container_name: links
+    restart: unless-stopped
+    expose:
+      - "8195"
+    environment:
+      LINKS_DATA: /data
+      LINKS_ORIGIN: "https://${LINKS_HOST:?Définis LINKS_HOST dans .env}"
+    volumes:
+      - data:/data
+    networks: [proxy]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "curl", "-kfSs", "--max-time", "4", "https://127.0.0.1:8195/"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  data:
+    name: links-data
+
+networks:
+  proxy:
+    external: true
